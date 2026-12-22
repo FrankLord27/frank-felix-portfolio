@@ -1,42 +1,33 @@
 import type { Metadata, Viewport } from "next";
-import { Space_Grotesk, JetBrains_Mono, Inter } from "next/font/google";
-import { identity } from "@/lib/data";
+import { Sora, Manrope } from "next/font/google";
+import { identity } from "@/lib/portfolio";
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
+const sora = Sora({
   subsets: ["latin"],
-  weight: ["600", "700"],
-  variable: "--font-space-grotesk",
+  weight: ["300", "400", "500"],
+  variable: "--font-sora",
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const manrope = Manrope({
   subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-jetbrains-mono",
-  display: "swap",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-inter",
+  weight: ["400", "500", "600"],
+  variable: "--font-manrope",
   display: "swap",
 });
 
 const description =
-  "Frank Felix Rodriguez — desarrollador fullstack, técnico de hardware (programación de BIOS y reparación de placas) e ingeniero de IA en La Vega, República Dominicana.";
+  "Frank Felix Rodriguez: desarrollador fullstack en La Vega, República Dominicana. Construyo sistemas completos, de la base de datos a la pantalla, y los conecto con IA.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://frankfelix.dev"),
-  title: "Frank Felix Rodriguez — Hardware · Software · IA",
+  metadataBase: new URL("https://frank-felix-portfolio.vercel.app"),
+  title: "Frank Felix Rodriguez, desarrollador fullstack",
   description,
   keywords: [
     "desarrollador fullstack",
-    "técnico de hardware",
-    "programación de BIOS",
-    "reparación de placas",
-    "ingeniería de IA",
+    "inteligencia artificial",
+    "soporte IT",
     "Next.js",
     "NestJS",
     "La Vega",
@@ -47,20 +38,20 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "es_DO",
-    title: "Frank Felix Rodriguez — Hardware · Software · IA",
+    title: "Frank Felix Rodriguez, desarrollador fullstack",
     description,
     siteName: identity.name,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Frank Felix Rodriguez — Hardware · Software · IA",
+    title: "Frank Felix Rodriguez, desarrollador fullstack",
     description,
   },
   robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0a0b0d",
+  themeColor: "#07090c",
   width: "device-width",
   initialScale: 1,
 };
@@ -71,7 +62,8 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} ${inter.variable}`}
+      className={`no-js ${sora.variable} ${manrope.variable}`}
+      suppressHydrationWarning
     >
       <body>{children}</body>
     </html>

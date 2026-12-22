@@ -1,23 +1,28 @@
-import { Navbar } from "@/components/Navbar";
-import SceneBackground from "@/components/hero/HeroBackground";
-import Hero from "@/components/Hero";
-import { About } from "@/components/About";
-import { Skills } from "@/components/Skills";
-import { Projects } from "@/components/Projects";
-import { Services } from "@/components/Services";
-import { Contact } from "@/components/Contact";
+import HeroJourney from "@/components/banner/HeroJourney";
+import { About, Contact, Projects, Stack, Support } from "@/components/banner/Sections";
+import { nav } from "@/lib/portfolio";
 
 export default function Page() {
   return (
     <>
-      <SceneBackground />
-      <Navbar />
+      <nav className="nav" aria-label="Principal">
+        <a className="nav__name" href="#top">
+          Frank Felix
+        </a>
+        <ul className="nav__links">
+          {nav.map((n) => (
+            <li key={n.href}>
+              <a href={n.href}>{n.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <HeroJourney />
       <main>
-        <Hero />
-        <About />
-        <Skills />
         <Projects />
-        <Services />
+        <Stack />
+        <About />
+        <Support />
         <Contact />
       </main>
     </>
