@@ -1,0 +1,66 @@
+/* Hallmark · theme: custom · idea: "his career as a lit path through a galaxy network that the camera flies into" · vibe: "deep space, electric network, one path of light" · genre: atmospheric · redesign: full (stage 1, hero only)
+ * hero: a 3D galaxy and node network, the title set in the scene, the camera following a light pulse along the 2021 to today path on scroll · nav: kept · footer: kept · imagery: the scene, one portrait at the end of the path · signature: the lit path the camera rides into
+ * paper: dark near-black (#07090c, from the approved banner) · accent: electric blue, violet and green along the path (the banner's legend) · faces: Sora display, Manrope body (kept)
+ * axes: dark/grotesk-sans/chromatic-blue · posture: committed · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E3 S4 R4 V4 · weakest: E, the scene is unseen by me in a browser here; its sizes are computed from the camera, not checked by eye */
+
+.g-hero { position: relative; height: 320svh; }
+.g-stage { position: sticky; top: 0; height: 100svh; overflow: clip; }
+.g-canvas { position: absolute; inset: 0; }
+
+.g-copy { pointer-events: none; }
+.g-copy__in { width: 34rem; pointer-events: auto; }
+.g-copy__in--narrow { width: 20rem; text-align: center; }
+.g-title {
+  font-family: var(--font-sora), system-ui, sans-serif;
+  font-weight: 300;
+  font-size: clamp(3.5rem, 7vw, 6rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  overflow-wrap: break-word;
+  min-width: 0;
+  text-wrap: balance;
+}
+.g-copy__in--narrow .g-title { font-size: 3.5rem; }
+.g-role { margin-top: 1.5rem; font-size: 1.25rem; color: var(--text); }
+.g-tag { margin-top: 0.25rem; font-size: 1.25rem; color: var(--blue-soft); }
+.g-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+.g-copy__in--narrow .g-actions { justify-content: center; }
+.g-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding-inline: 1.5rem;
+  border-radius: 999px;
+  background: var(--blue);
+  color: var(--bg);
+  font-weight: 600;
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), background-color 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.g-btn:hover { background: var(--blue-soft); transform: translateY(-1px); }
+.g-btn:active { transform: translateY(1px); }
+.g-btn:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.g-btn--ghost { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1px var(--text-3); }
+.g-btn--ghost:hover { background: transparent; box-shadow: inset 0 0 0 1px var(--text); }
+
+.g-node { white-space: nowrap; font-size: 1rem; color: var(--blue-soft); }
+.g-today { display: flex; align-items: center; gap: 0.75rem; }
+.g-today img { width: 64px; height: 64px; border-radius: 50%; box-shadow: 0 0 0 2px var(--green); }
+.g-today p { display: grid; white-space: nowrap; }
+.g-today b { font-size: 1.25rem; color: var(--green); }
+.g-today span { font-size: 1rem; color: var(--text-2); }
+
+.g-fallback { position: absolute; inset: 0; display: grid; align-content: center; padding-inline: 8vw; }
+.g-hint { position: absolute; right: 2rem; bottom: 1.5rem; font-size: 0.875rem; color: var(--text-3); }
+
+@media (max-width: 40rem) {
+  .g-hero { height: 260svh; }
+  .g-fallback { padding-inline: 1.5rem; }
+  .g-hint { right: auto; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .g-hero { height: 100svh; }
+  .g-btn { transition: none; }
+}

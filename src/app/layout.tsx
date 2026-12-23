@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Sora, Manrope } from "next/font/google";
 import { identity } from "@/lib/portfolio";
 import "./globals.css";
+import "./galaxy.css";
 
 const sora = Sora({
   subsets: ["latin"],

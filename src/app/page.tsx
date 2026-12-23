@@ -1,4 +1,4 @@
-import HeroJourney from "@/components/banner/HeroJourney";
+import Hero3D from "@/components/galaxy/Hero3D";
 import { About, Contact, Projects, Stack, Support } from "@/components/banner/Sections";
 import { nav } from "@/lib/portfolio";
 
@@ -17,7 +17,7 @@ export default function Page() {
           ))}
         </ul>
       </nav>
-      <HeroJourney />
+      <Hero3D />
       <main>
         <Projects />
         <Stack />
