@@ -1,21 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Sora, Manrope } from "next/font/google";
 import { identity } from "@/lib/portfolio";
 import "./globals.css";
-
-const sora = Sora({
-  subsets: ["latin"],
-  weight: ["300", "400", "500"],
-  variable: "--font-sora",
-  display: "swap",
-});
-
-const manrope = Manrope({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-manrope",
-  display: "swap",
-});
 
 const description =
   "Frank Felix Rodriguez: desarrollador fullstack en La Vega, República Dominicana. Construyo sistemas completos, de la base de datos a la pantalla, y los conecto con IA.";
@@ -51,7 +36,6 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#07090c",
   width: "device-width",
   initialScale: 1,
 };
@@ -60,11 +44,14 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="es"
-      className={`no-js ${sora.variable} ${manrope.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang="es">
+      <head>
+        <link rel="preconnect" href="https://api.fontshare.com" crossOrigin="" />
+        <link
+          rel="stylesheet"
+          href="https://api.fontshare.com/v2/css?f[]=ranade@400,500,600&f[]=gambarino@400&display=swap"
+        />
+      </head>
       <body>{children}</body>
     </html>
   );
