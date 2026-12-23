@@ -26,18 +26,25 @@ const ARMS = 3;
 const SPIN = 1.4;
 const NODES = 70;
 const LINKS_PER_NODE = 2;
-/** Puntos del camino encendido, de 2021 a hoy. */
+/** Puntos de control del camino: una curva suave que sube de 2021 (abajo, cerca) a hoy (arriba, al fondo). */
 const PATH: [number, number, number][] = [
-  [-9, -3.5, 6],
-  [-6, -1.5, 3],
-  [-3.5, -2.2, 0],
-  [-1, 0.2, -3],
-  [1.5, -0.6, -6],
-  [3.5, 1.4, -9],
-  [5.5, 0.8, -12],
-  [7.5, 2.8, -15],
+  [-8, -3, 6],
+  [-4, -1.6, 1],
+  [0, -0.4, -4],
+  [4, 0.9, -9],
+  [8, 2.4, -14],
 ];
-const PATH_SAMPLES = 240;
+/** Hitos de la línea de tiempo: solo lo que se sabe de su historia, sin fechas inventadas. */
+const MILESTONES: { t: number; when: string; what: string; tone: "--blue" | "--violet" | "--green" }[] = [
+  { t: 0, when: "2021", what: "Empiezo como desarrollador independiente, todo a mano", tone: "--blue" },
+  { t: 0.3, when: "Agosto 2025", what: "Técnico de IT en un colegio", tone: "--blue" },
+  { t: 0.55, when: "Herramientas propias", what: "ai-lordkit, código abierto", tone: "--violet" },
+  { t: 0.8, when: "Productos completos", what: "Plexi POS y QuialGo", tone: "--violet" },
+  { t: 1, when: "Hoy", what: "Lo que construyo ahora", tone: "--green" },
+];
+const TUBE_SEGMENTS = 400;
+const TUBE_RADIAL = 8;
+const TUBE_RADIUS = 0.045;
 /** Distancia de la cámara detrás del impulso cuando ya va dentro de la red. */
 const CHASE = 4.2;
 const FOLLOW_RATE = 4;
@@ -92,9 +99,11 @@ function Network({ curve }: { curve: THREE.CatmullRomCurve3 }) {
     for (let i = 0; i < NODES; i++) {
       const t = r();
       const base = curve.getPointAt(t);
-      pts.push(base.add(new THREE.Vector3((r() - 0.5) * 12, (r() - 0.5) * 8, (r() - 0.5) * 8)));
+      const off = new THREE.Vector3((r() - 0.5) * 14, (r() - 0.5) * 9, (r() - 0.5) * 9);
+      // Deja un túnel libre alrededor del camino para que la línea de tiempo se lea limpia.
+      if (off.length() < 2.2) off.setLength(2.2 + r() * 2);
+      pts.push(base.add(off));
     }
-    PATH.forEach((p) => pts.push(new THREE.Vector3(...p)));
     const seg: number[] = [];
     pts.forEach((a, i) => {
       pts
@@ -123,47 +132,48 @@ function Network({ curve }: { curve: THREE.CatmullRomCurve3 }) {
   );
 }
 
-/** El camino encendido: se prende detrás del impulso a medida que bajas. */
+/** Tubo con color de la línea de tiempo: azul al inicio, violeta en medio, verde al final. */
+function timelineTube(curve: THREE.CatmullRomCurve3) {
+  const g = new THREE.TubeGeometry(curve, TUBE_SEGMENTS, TUBE_RADIUS, TUBE_RADIAL, false);
+  const a = token("--blue");
+  const b = token("--violet");
+  const c = token("--green");
+  const count = g.getAttribute("position").count;
+  const col = new Float32Array(count * 3);
+  const tmp = new THREE.Color();
+  for (let i = 0; i < count; i++) {
+    const t = Math.floor(i / (TUBE_RADIAL + 1)) / TUBE_SEGMENTS;
+    if (t < 0.5) tmp.copy(a).lerp(b, t * 2);
+    else tmp.copy(b).lerp(c, (t - 0.5) * 2);
+    col.set([tmp.r, tmp.g, tmp.b], i * 3);
+  }
+  g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  return g;
+}
+
+/** La línea de tiempo: completa y tenue, y encendida detrás del impulso a medida que bajas. */
 function LitPath({ curve, progress, reduced }: { curve: THREE.CatmullRomCurve3; progress: Progress; reduced: boolean }) {
-  const lit = useRef<THREE.BufferGeometry>(null);
-  const geo = useMemo(() => {
-    const pts = curve.getSpacedPoints(PATH_SAMPLES);
-    const g = new THREE.BufferGeometry().setFromPoints(pts);
-    const a = token("--blue");
-    const b = token("--violet");
-    const c = token("--green");
-    const col = new Float32Array(pts.length * 3);
-    const tmp = new THREE.Color();
-    pts.forEach((_, i) => {
-      const t = i / PATH_SAMPLES;
-      if (t < 0.5) tmp.copy(a).lerp(b, t * 2);
-      else tmp.copy(b).lerp(c, (t - 0.5) * 2);
-      col.set([tmp.r, tmp.g, tmp.b], i * 3);
-    });
-    g.setAttribute("color", new THREE.BufferAttribute(col, 3));
-    return g;
-  }, [curve]);
-  const dim = useMemo(() => geo.clone(), [geo]);
+  const lit = useMemo(() => timelineTube(curve), [curve]);
+  const dim = useMemo(() => timelineTube(curve), [curve]);
+  const perSegment = TUBE_RADIAL * 6;
 
   useFrame(() => {
     const p = reduced ? 1 : progress.current;
-    lit.current?.setDrawRange(0, Math.max(2, Math.round(p * (PATH_SAMPLES + 1))));
+    lit.setDrawRange(0, Math.max(perSegment, Math.round(p * TUBE_SEGMENTS) * perSegment));
   });
 
   return (
     <group>
-      <line>
-        <primitive object={dim} attach="geometry" />
-        <lineBasicMaterial vertexColors transparent opacity={0.18} />
-      </line>
-      <line>
-        <primitive object={geo} ref={lit} attach="geometry" />
-        <lineBasicMaterial vertexColors transparent opacity={1} blending={THREE.AdditiveBlending} />
-      </line>
-      {PATH.map((p, i) => (
-        <mesh key={i} position={p}>
-          <sphereGeometry args={[i === 0 || i === PATH.length - 1 ? 0.16 : 0.1, 16, 16]} />
-          <meshBasicMaterial color={token(i < 3 ? "--blue" : i < 6 ? "--violet" : "--green")} />
+      <mesh geometry={dim}>
+        <meshBasicMaterial vertexColors transparent opacity={0.16} depthWrite={false} />
+      </mesh>
+      <mesh geometry={lit}>
+        <meshBasicMaterial vertexColors toneMapped={false} />
+      </mesh>
+      {MILESTONES.map((m) => (
+        <mesh key={m.when} position={curve.getPointAt(m.t)}>
+          <sphereGeometry args={[m.t === 0 || m.t === 1 ? 0.2 : 0.14, 20, 20]} />
+          <meshBasicMaterial color={token(m.tone)} toneMapped={false} />
         </mesh>
       ))}
     </group>
@@ -226,7 +236,7 @@ function trueSize(dist: number, fov: number) {
 }
 
 /** Texto dentro de la escena: se coloca en el espacio y la cámara pasa por su lado. */
-function Labels() {
+function Labels({ curve }: { curve: THREE.CatmullRomCurve3 }) {
   const { size, camera } = useThree();
   const fov = (camera as THREE.PerspectiveCamera).fov;
   const aspect = size.width / size.height;
@@ -240,8 +250,8 @@ function Labels() {
     ? [center.x, center.y + halfH * 0.38, center.z]
     : [center.x - halfW * 0.5, center.y + halfH * 0.05, center.z];
   const df = trueSize(TITLE_DEPTH, fov);
-  const end = PATH[PATH.length - 1];
-  const start = PATH[0];
+  /** Los hitos se leen a tamaño real cuando la cámara pasa a su lado. */
+  const labelDf = trueSize(CHASE + 1, fov);
   return (
     <>
       <Html transform position={titlePos} distanceFactor={df} className="g-copy" zIndexRange={[20, 0]}>
@@ -263,25 +273,41 @@ function Labels() {
           </div>
         </div>
       </Html>
-      <Html transform position={[start[0], start[1] - 0.6, start[2]]} distanceFactor={df * 0.6} zIndexRange={[20, 0]}>
-        <p className="g-node">2021, el punto de partida</p>
-      </Html>
-      <Html transform position={[end[0] + 0.2, end[1] + 1, end[2]]} distanceFactor={df * 0.35} zIndexRange={[20, 0]}>
-        <div className="g-today">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/frank.jpg" alt="Frank Felix Rodriguez" width="64" height="64" />
-          <p>
-            <b>Hoy</b>
-            <span>Lo que construyo ahora</span>
-          </p>
-        </div>
-      </Html>
+      {MILESTONES.map((m) => {
+        const at = curve.getPointAt(m.t);
+        const last = m.t === 1;
+        return (
+          <Html
+            key={m.when}
+            transform
+            position={[at.x + 0.35, at.y + (last ? 0.9 : 0.55), at.z]}
+            distanceFactor={labelDf}
+            zIndexRange={[20, 0]}
+          >
+            {last ? (
+              <div className="g-today">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/frank.jpg" alt="Frank Felix Rodriguez" width="64" height="64" />
+                <p>
+                  <b>{m.when}</b>
+                  <span>{m.what}</span>
+                </p>
+              </div>
+            ) : (
+              <p className={`g-mile g-mile--${m.tone.slice(2)}`}>
+                <b>{m.when}</b>
+                <span>{m.what}</span>
+              </p>
+            )}
+          </Html>
+        );
+      })}
     </>
   );
 }
 
 export default function Scene({ progress, reduced, light }: { progress: Progress; reduced: boolean; light: boolean }) {
-  const curve = useMemo(() => new THREE.CatmullRomCurve3(PATH.map((p) => new THREE.Vector3(...p))), []);
+  const curve = useMemo(() => new THREE.CatmullRomCurve3(PATH.map((p) => new THREE.Vector3(...p)), false, "centripetal"), []);
   const bg = useMemo(() => token("--bg"), []);
   return (
     <>
@@ -291,7 +317,7 @@ export default function Scene({ progress, reduced, light }: { progress: Progress
       <Network curve={curve} />
       <LitPath curve={curve} progress={progress} reduced={reduced} />
       <Rig curve={curve} progress={progress} reduced={reduced} />
-      <Labels />
+      <Labels curve={curve} />
     </>
   );
 }
