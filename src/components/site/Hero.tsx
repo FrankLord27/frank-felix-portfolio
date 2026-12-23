@@ -1,11 +1,6 @@
 import { identity, projects, type Project } from "@/lib/portfolio";
+import { LANE } from "./Sections";
 
-/** Carril de color de cada estado, en los tonos del tema. */
-const LANE: Record<string, string> = {
-  "En desarrollo": "var(--lane-2)",
-  Publicado: "var(--lane-4)",
-  "En uso": "var(--lane-3)",
-};
 /** Cuántas tecnologías se ven por proyecto en el índice. */
 const STACK_SHOWN = 3;
 
